@@ -1,6 +1,7 @@
 
 import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
 import { Nutrient, Strain, NutrientType, StrainType, UserSettings, NewsArticle, GeneticAnalysis, UsageLog, LineageNode, ProductAlternative, Attachment, AiModelId, BreedingProject } from '../types';
+import { sanitizeForPrompt } from './security';
 
 // --- Gemini Client ---
 const getAiClient = (apiKey: string) => {
@@ -96,7 +97,7 @@ export const fetchStrainDataFromUrl = async (
 ): Promise<Partial<Strain>> => {
   const ai = getAiClient(settings.geminiApiKey);
   
-  const prompt = `TARGET URL: "${url}"
+  const prompt = `TARGET URL: "${sanitizeForPrompt(url)}"
 
   ROLE: You are a research assistant.
   OBJECTIVE: Find definitive growing information for the cannabis strain at the provided URL.
@@ -229,7 +230,7 @@ export const askGrowAssistant = async (
   const isThinkingModel = modelId.includes('pro');
 
   const systemInstruction = `You are Canopy, a fully Context-Aware, Agentic Master Grower AI.
-  Managed by: ${settings.userName} (${settings.experienceLevel} grower).
+  Managed by: ${sanitizeForPrompt(settings.userName)} (${sanitizeForPrompt(settings.experienceLevel)} grower).
   Date: ${currentDate}.
   Current View: ${inventoryContext.currentView}.
 
@@ -373,7 +374,7 @@ export const analyzeGenetics = async (
     knownLineageContext += `KNOWN PARENTS: ${parentStr}.\n`;
   }
 
-  const prompt = `Analyze the cannabis strain "${targetStrain.name}" by ${targetStrain.breeder}.
+  const prompt = `Analyze the cannabis strain "${sanitizeForPrompt(targetStrain.name)}" by ${sanitizeForPrompt(targetStrain.breeder)}.
   ${knownLineageContext ? `IMPORTANT: Use this lineage:\n${knownLineageContext}` : 'TASK 1: Determine lineage.'}
   
   TASK 2: Suggest Breeding Matches from "Potential Partners".
@@ -463,7 +464,7 @@ export const generateDashboardBriefing = async (
 
   const prompt = `
   You are 'Canopy', a Master Grower AI.
-  Grower Name: ${settings.userName}
+  Grower Name: ${sanitizeForPrompt(settings.userName)}
   Context:
   - Total Strains: ${strains.length}
   - Nutrient Bottles: ${totalBottles}
