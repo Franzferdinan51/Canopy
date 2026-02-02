@@ -1,6 +1,7 @@
 
 import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
 import { Nutrient, Strain, NutrientType, StrainType, UserSettings, NewsArticle, GeneticAnalysis, UsageLog, LineageNode, ProductAlternative, Attachment, AiModelId, BreedingProject } from '../types';
+import { sanitizeForPrompt, isValidUrl } from './security';
 
 // --- Gemini Client ---
 const getAiClient = (apiKey: string) => {
@@ -94,9 +95,14 @@ export const fetchStrainDataFromUrl = async (
   url: string,
   settings: UserSettings
 ): Promise<Partial<Strain>> => {
+  if (!isValidUrl(url)) {
+    throw new Error("Invalid URL provided. Please use HTTP or HTTPS.");
+  }
+
   const ai = getAiClient(settings.geminiApiKey);
+  const sanitizedUrl = sanitizeForPrompt(url, 500);
   
-  const prompt = `TARGET URL: "${url}"
+  const prompt = `TARGET URL: "${sanitizedUrl}"
 
   ROLE: You are a research assistant.
   OBJECTIVE: Find definitive growing information for the cannabis strain at the provided URL.
@@ -274,7 +280,7 @@ export const askGrowAssistant = async (
   `;
 
   // Prepare contents with attachments
-  const lastMessageText = history[history.length - 1].text;
+  const lastMessageText = sanitizeForPrompt(history[history.length - 1].text, 5000);
   const userContentParts: any[] = [];
   
   // Only add text part if it's not empty, otherwise API might complain if there are attachments
@@ -299,7 +305,7 @@ export const askGrowAssistant = async (
   // Construct history for API (Standard text history + current multimedia message)
   const pastHistory = history.slice(0, -1).map(h => ({
     role: h.role,
-    parts: [{ text: h.text }]
+    parts: [{ text: sanitizeForPrompt(h.text, 5000) }]
   }));
 
   try {
