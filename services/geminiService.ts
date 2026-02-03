@@ -1,6 +1,7 @@
 
 import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
 import { Nutrient, Strain, NutrientType, StrainType, UserSettings, NewsArticle, GeneticAnalysis, UsageLog, LineageNode, ProductAlternative, Attachment, AiModelId, BreedingProject } from '../types';
+import { sanitizeForPrompt, isValidUrl } from './security';
 
 // --- Gemini Client ---
 const getAiClient = (apiKey: string) => {
@@ -94,9 +95,14 @@ export const fetchStrainDataFromUrl = async (
   url: string,
   settings: UserSettings
 ): Promise<Partial<Strain>> => {
+  if (!isValidUrl(url)) {
+    throw new Error("Invalid URL provided.");
+  }
+
   const ai = getAiClient(settings.geminiApiKey);
+  const sanitizedUrl = sanitizeForPrompt(url);
   
-  const prompt = `TARGET URL: "${url}"
+  const prompt = `TARGET URL: "${sanitizedUrl}"
 
   ROLE: You are a research assistant.
   OBJECTIVE: Find definitive growing information for the cannabis strain at the provided URL.
@@ -173,7 +179,10 @@ export const findProductAlternatives = async (
 ): Promise<ProductAlternative[]> => {
   const ai = getAiClient(settings.geminiApiKey);
 
-  const prompt = `Find 3 excellent alternative products for: "${brand} ${itemName}" (${category}).
+  const safeBrand = sanitizeForPrompt(brand);
+  const safeItemName = sanitizeForPrompt(itemName);
+
+  const prompt = `Find 3 excellent alternative products for: "${safeBrand} ${safeItemName}" (${category}).
   
   Criteria:
   1. Similar or better quality.
@@ -227,9 +236,10 @@ export const askGrowAssistant = async (
   const currentDate = new Date().toLocaleDateString();
 
   const isThinkingModel = modelId.includes('pro');
+  const safeUserName = sanitizeForPrompt(settings.userName);
 
   const systemInstruction = `You are Canopy, a fully Context-Aware, Agentic Master Grower AI.
-  Managed by: ${settings.userName} (${settings.experienceLevel} grower).
+  Managed by: ${safeUserName} (${settings.experienceLevel} grower).
   Date: ${currentDate}.
   Current View: ${inventoryContext.currentView}.
 
@@ -373,7 +383,10 @@ export const analyzeGenetics = async (
     knownLineageContext += `KNOWN PARENTS: ${parentStr}.\n`;
   }
 
-  const prompt = `Analyze the cannabis strain "${targetStrain.name}" by ${targetStrain.breeder}.
+  const safeName = sanitizeForPrompt(targetStrain.name);
+  const safeBreeder = sanitizeForPrompt(targetStrain.breeder);
+
+  const prompt = `Analyze the cannabis strain "${safeName}" by ${safeBreeder}.
   ${knownLineageContext ? `IMPORTANT: Use this lineage:\n${knownLineageContext}` : 'TASK 1: Determine lineage.'}
   
   TASK 2: Suggest Breeding Matches from "Potential Partners".
@@ -461,9 +474,11 @@ export const generateDashboardBriefing = async (
   const lowStockNutes = nutrients.filter(n => (n.bottleCount || 0) <= 1).map(n => n.name).join(', ');
   const totalBottles = nutrients.reduce((acc, n) => acc + (n.bottleCount || 0), 0);
 
+  const safeUserName = sanitizeForPrompt(settings.userName);
+
   const prompt = `
   You are 'Canopy', a Master Grower AI.
-  Grower Name: ${settings.userName}
+  Grower Name: ${safeUserName}
   Context:
   - Total Strains: ${strains.length}
   - Nutrient Bottles: ${totalBottles}
