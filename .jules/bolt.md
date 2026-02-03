@@ -1,0 +1,3 @@
+## 2024-05-22 - Missing Entry Point & Lazy Loading Named Exports
+**Learning:** The `index.html` was missing the module script entry point (`<script type="module" src="/index.tsx"></script>`), causing `vite build` to output only static assets and ignoring the React app. Also, components in this codebase use named exports, requiring `lazy(() => import(...).then(module => ({ default: module.Component })))` instead of direct imports.
+**Action:** Always check `index.html` for valid entry points when build artifacts are unexpectedly small. Use the named export pattern for lazy loading all components in this project.
