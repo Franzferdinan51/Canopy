@@ -1,7 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { Nutrient, NutrientType, UserSettings, UsageLog } from '../types';
-import { Plus, Trash2, Camera, Droplet, Loader2, Pencil, Package, History, DollarSign, Bot } from 'lucide-react';
+import { Plus, Trash2, Camera, Droplet, Loader2, Pencil, Package, History, DollarSign, Bot, X } from 'lucide-react';
 import { fileToGenerativePart, scanInventoryItem } from '../services/geminiService';
 
 interface NutrientListProps {
@@ -249,7 +249,7 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
               <h3 className="text-xl font-bold text-gray-800 dark:text-white">
                 {editingId ? 'Edit Nutrient' : 'Add New Nutrient'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">X</button>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Close modal"><X size={20} /></button>
             </div>
             
             <form onSubmit={handleAdd} className="p-6 space-y-4">
@@ -262,15 +262,27 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <input required name="brand" value={formData.brand} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Brand" />
-                <input required name="name" value={formData.name} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Name" />
+                <div className="space-y-1">
+                  <label htmlFor="brand" className="text-xs text-gray-500">Brand</label>
+                  <input id="brand" required name="brand" value={formData.brand} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Brand" />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="name" className="text-xs text-gray-500">Name</label>
+                  <input id="name" required name="name" value={formData.name} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Name" />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <input name="npk" value={formData.npk} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="NPK (0-0-0)" />
-                <select name="type" value={formData.type} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white">
-                  {Object.values(NutrientType).map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
+                <div className="space-y-1">
+                  <label htmlFor="npk" className="text-xs text-gray-500">NPK</label>
+                  <input id="npk" name="npk" value={formData.npk} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="NPK (0-0-0)" />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="type" className="text-xs text-gray-500">Type</label>
+                  <select id="type" name="type" value={formData.type} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white">
+                    {Object.values(NutrientType).map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
