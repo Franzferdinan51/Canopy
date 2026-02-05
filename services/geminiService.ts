@@ -1,12 +1,13 @@
 
 import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
 import { Nutrient, Strain, NutrientType, StrainType, UserSettings, NewsArticle, GeneticAnalysis, UsageLog, LineageNode, ProductAlternative, Attachment, AiModelId, BreedingProject } from '../types';
+import { isValidApiKey, isValidUrl, sanitizeForPrompt } from './security';
 
 // --- Gemini Client ---
 const getAiClient = (apiKey: string) => {
   const key = apiKey || process.env.API_KEY;
-  if (!key) {
-    throw new Error("API Key not found. Please check your settings.");
+  if (!key || !isValidApiKey(key)) {
+    throw new Error("API Key not found or invalid. Please check your settings.");
   }
   return new GoogleGenAI({ apiKey: key });
 };
@@ -94,6 +95,10 @@ export const fetchStrainDataFromUrl = async (
   url: string,
   settings: UserSettings
 ): Promise<Partial<Strain>> => {
+  if (!isValidUrl(url)) {
+    throw new Error("Invalid URL provided.");
+  }
+
   const ai = getAiClient(settings.geminiApiKey);
   
   const prompt = `TARGET URL: "${url}"
@@ -274,7 +279,7 @@ export const askGrowAssistant = async (
   `;
 
   // Prepare contents with attachments
-  const lastMessageText = history[history.length - 1].text;
+  const lastMessageText = sanitizeForPrompt(history[history.length - 1].text);
   const userContentParts: any[] = [];
   
   // Only add text part if it's not empty, otherwise API might complain if there are attachments
@@ -299,7 +304,7 @@ export const askGrowAssistant = async (
   // Construct history for API (Standard text history + current multimedia message)
   const pastHistory = history.slice(0, -1).map(h => ({
     role: h.role,
-    parts: [{ text: h.text }]
+    parts: [{ text: sanitizeForPrompt(h.text) }]
   }));
 
   try {
