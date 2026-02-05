@@ -1,7 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 import { Nutrient, NutrientType, UserSettings, UsageLog } from '../types';
-import { Plus, Trash2, Camera, Droplet, Loader2, Pencil, Package, History, DollarSign, Bot } from 'lucide-react';
+import { Plus, Trash2, Camera, Droplet, Loader2, Pencil, Package, History, DollarSign, Bot, X } from 'lucide-react';
 import { fileToGenerativePart, scanInventoryItem } from '../services/geminiService';
 
 interface NutrientListProps {
@@ -202,10 +202,10 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
                   {nutrient.type}
                 </span>
                 <div className="flex opacity-0 group-hover:opacity-100 transition-opacity">
-                   <button onClick={() => handleEdit(nutrient)} className="text-gray-400 hover:text-blue-500 transition-colors mr-2" title="Edit">
+                   <button onClick={() => handleEdit(nutrient)} className="text-gray-400 hover:text-blue-500 transition-colors mr-2" title="Edit" aria-label="Edit nutrient">
                     <Pencil size={16} />
                   </button>
-                  <button onClick={() => handleDelete(nutrient.id)} className="text-gray-400 hover:text-red-500 transition-colors" title="Delete">
+                  <button onClick={() => handleDelete(nutrient.id)} className="text-gray-400 hover:text-red-500 transition-colors" title="Delete" aria-label="Delete nutrient">
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -249,7 +249,9 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
               <h3 className="text-xl font-bold text-gray-800 dark:text-white">
                 {editingId ? 'Edit Nutrient' : 'Add New Nutrient'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">X</button>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Close modal">
+                <X size={24} />
+              </button>
             </div>
             
             <form onSubmit={handleAdd} className="p-6 space-y-4">
@@ -262,29 +264,41 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <input required name="brand" value={formData.brand} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Brand" />
-                <input required name="name" value={formData.name} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Name" />
+                <div className="space-y-1">
+                  <label htmlFor="brand" className="text-xs text-gray-500 font-medium">Brand <span className="text-red-500">*</span></label>
+                  <input id="brand" required name="brand" value={formData.brand} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Brand" />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="name" className="text-xs text-gray-500 font-medium">Name <span className="text-red-500">*</span></label>
+                  <input id="name" required name="name" value={formData.name} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="Name" />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <input name="npk" value={formData.npk} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="NPK (0-0-0)" />
-                <select name="type" value={formData.type} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white">
-                  {Object.values(NutrientType).map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
+                <div className="space-y-1">
+                  <label htmlFor="npk" className="text-xs text-gray-500 font-medium">NPK</label>
+                  <input id="npk" name="npk" value={formData.npk} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" placeholder="NPK (0-0-0)" />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="type" className="text-xs text-gray-500 font-medium">Type</label>
+                  <select id="type" name="type" value={formData.type} onChange={handleInputChange} className="input-field w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white">
+                    {Object.values(NutrientType).map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
-                <div className="col-span-1">
-                  <label className="text-xs text-gray-500">Size (L)</label>
-                  <input type="number" step="0.1" name="volumeLiters" value={formData.volumeLiters} onChange={handleInputChange} className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" />
+                <div className="col-span-1 space-y-1">
+                  <label htmlFor="volumeLiters" className="text-xs text-gray-500 font-medium">Size (L)</label>
+                  <input id="volumeLiters" type="number" step="0.1" name="volumeLiters" value={formData.volumeLiters} onChange={handleInputChange} className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" />
                 </div>
-                <div className="col-span-1">
-                   <label className="text-xs text-gray-500">Bottles</label>
-                   <input type="number" step="1" name="bottleCount" value={formData.bottleCount} onChange={handleInputChange} className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" />
+                <div className="col-span-1 space-y-1">
+                   <label htmlFor="bottleCount" className="text-xs text-gray-500 font-medium">Bottles</label>
+                   <input id="bottleCount" type="number" step="1" name="bottleCount" value={formData.bottleCount} onChange={handleInputChange} className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" />
                 </div>
-                <div className="col-span-1">
-                   <label className="text-xs text-gray-500">Cost ($)</label>
-                   <input type="number" step="0.01" name="cost" value={formData.cost} onChange={handleInputChange} className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" />
+                <div className="col-span-1 space-y-1">
+                   <label htmlFor="cost" className="text-xs text-gray-500 font-medium">Cost ($)</label>
+                   <input id="cost" type="number" step="0.01" name="cost" value={formData.cost} onChange={handleInputChange} className="w-full p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white" />
                 </div>
               </div>
 
@@ -305,8 +319,9 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
              
              <div className="flex gap-4 mb-6">
                <div className="flex-1">
-                 <label className="text-xs font-semibold text-gray-500 uppercase">Amount</label>
+                 <label htmlFor="doseAmount" className="text-xs font-semibold text-gray-500 uppercase">Amount</label>
                  <input 
+                   id="doseAmount"
                    type="number" 
                    value={doseAmount} 
                    onChange={(e) => setDoseAmount(parseFloat(e.target.value))} 
@@ -314,8 +329,9 @@ export const NutrientList: React.FC<NutrientListProps> = ({ nutrients, setNutrie
                  />
                </div>
                <div className="flex-1">
-                 <label className="text-xs font-semibold text-gray-500 uppercase">Unit</label>
+                 <label htmlFor="doseUnit" className="text-xs font-semibold text-gray-500 uppercase">Unit</label>
                  <select 
+                   id="doseUnit"
                    value={doseUnit} 
                    onChange={(e) => setDoseUnit(e.target.value as any)} 
                    className="w-full p-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 dark:text-white"
