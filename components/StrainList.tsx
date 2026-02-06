@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react';
 import { Strain, StrainType, UserSettings, LineageNode, UsageLog } from '../types';
 import { Plus, Trash2, Camera, Flower, Clock, Pencil, Loader2, StickyNote, Link as LinkIcon, GitMerge, ExternalLink, History, Sprout, Star, Sparkles, Bot } from 'lucide-react';
 import { fileToGenerativePart, scanInventoryItem, fetchStrainDataFromUrl } from '../services/geminiService';
+import { isValidUrl } from '../services/security';
 
 interface StrainListProps {
   strains: Strain[];
@@ -188,6 +189,12 @@ export const StrainList: React.FC<StrainListProps> = ({ strains, setStrains, set
       alert("Please enter a URL first.");
       return;
     }
+
+    if (!isValidUrl(formData.infoUrl)) {
+      alert("Please enter a valid URL (http/https).");
+      return;
+    }
+
     setIsFetchingUrl(true);
     try {
       const data = await fetchStrainDataFromUrl(formData.infoUrl, settings);
